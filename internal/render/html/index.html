@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>routeflow</title>
+<script>try { document.documentElement.dataset.th = localStorage.getItem('rf-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'daylight' : 'midnight'); } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>/*RF_CSS*/</style>
+</head>
+<body>
+<div class="rf-app">
+  <aside id="rf-side" class="rf-side">
+    <a class="rf-brand" href="#/">routeflow <span id="rf-module"></span></a>
+    <input id="rf-search" type="search" placeholder="Search paths, topics, handlers   /" aria-label="Search endpoints, consumers, jobs and topics">
+    <div id="rf-chips" class="rf-chips" role="group" aria-label="Filter by method"></div>
+    <nav id="rf-list" class="rf-list"></nav>
+    <div class="rf-side-foot">
+      <label class="rf-theme"><span>Theme</span><select id="rf-theme"></select></label>
+      <span class="rf-keys" title="Keyboard shortcuts">/ search · [ menu · ] details · 1–9 tabs</span>
+    </div>
+  </aside>
+  <main id="rf-main" class="rf-main"></main>
+  <aside id="rf-info" class="rf-info" aria-label="Endpoint details" hidden></aside>
+  <aside id="rf-drawer" class="rf-drawer" hidden>
+    <div class="rf-drawer-head">
+      <div>
+        <div id="rf-drawer-title" class="rf-drawer-title"></div>
+        <a id="rf-drawer-loc" class="rf-loc"></a>
+      </div>
+      <button id="rf-drawer-close" class="rf-btn" type="button" aria-label="Close">Close</button>
+    </div>
+    <div id="rf-drawer-body" class="rf-drawer-body"></div>
+  </aside>
+</div>
+<script id="rf-data" type="application/json">/*RF_DATA*/</script>
+<script>
+// Mermaid btoa()s edge data; if a shape intersection fails, that data holds labels with
+// non-Latin1 chars and native btoa throws. Fall back to UTF-8 so the diagram still draws.
+(function () { var b = window.btoa; window.btoa = function (s) { try { return b(s); } catch (e) { return b(unescape(encodeURIComponent(s))); } }; })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
+<script>
+window.rfMermaidInit = function () { if (window.mermaid) mermaid.initialize({startOnLoad:false, securityLevel:'loose', maxTextSize:5000000, maxEdges:20000, suppressErrorRendering:true, theme: document.documentElement.dataset.th === 'daylight' ? 'default' : 'dark'}); };
+rfMermaidInit();
+</script>
+<script>/*RF_VIEWS*/</script>
+<script>/*RF_JS*/</script>
+</body>
+</html>

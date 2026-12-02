@@ -1,0 +1,6741 @@
+{
+  "Version": 1,
+  "Module": "shop",
+  "Endpoints": [
+    {
+      "ID": "post-admin-users",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "POST",
+      "Path": "/admin/users",
+      "Handler": "h.Create",
+      "Func": "shop/internal/user/httpapi.(*Handler).Create",
+      "Registered": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 21
+      },
+      "Middleware": [
+        "RequestID()",
+        "Audit()"
+      ],
+      "CRUD": "Create",
+      "Resource": "admin",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 201,
+          "Label": "201 Created · JSON",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-admin-users-id",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "GET",
+      "Path": "/admin/users/:id",
+      "Handler": "h.Get",
+      "Func": "shop/internal/user/httpapi.(*Handler).Get",
+      "Registered": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 19
+      },
+      "Middleware": [
+        "RequestID()"
+      ],
+      "CRUD": "Read",
+      "Resource": "admin",
+      "Touches": [
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Get"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "GetUser (SELECT users)"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 404,
+          "Label": "404",
+          "IsErr": true
+        },
+        {
+          "Status": 200,
+          "Label": "200 OK · JSON",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "put-admin-users-id",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "PUT",
+      "Path": "/admin/users/:id",
+      "Handler": "h.Update",
+      "Func": "shop/internal/user/httpapi.(*Handler).Update",
+      "Registered": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 20
+      },
+      "Middleware": [
+        "RequestID()"
+      ],
+      "CRUD": "Update",
+      "Resource": "admin",
+      "Touches": [
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "BeginTx"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "UpdateUser (UPDATE users)"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "Rollback"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "Commit"
+        },
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Del"
+        },
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "Publish"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 404,
+          "Label": "404",
+          "IsErr": true
+        },
+        {
+          "Status": 409,
+          "Label": "409",
+          "IsErr": true
+        },
+        {
+          "Status": 422,
+          "Label": "422",
+          "IsErr": true
+        },
+        {
+          "Status": 500,
+          "Label": "500",
+          "IsErr": true
+        },
+        {
+          "Status": 200,
+          "Label": "200 OK · JSON",
+          "IsErr": false
+        }
+      ],
+      "Publishes": [
+        "user.updated"
+      ]
+    },
+    {
+      "ID": "post-api-v1-orders",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "POST",
+      "Path": "/api/v1/orders",
+      "Handler": "placeOrder(svc)",
+      "Func": "shop/internal/order/httpapi.placeOrder$1",
+      "Factory": "shop/internal/order/httpapi.placeOrder",
+      "Registered": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 15
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()"
+      ],
+      "CRUD": "Create",
+      "Resource": "orders",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 500,
+          "Label": "500",
+          "IsErr": true
+        },
+        {
+          "Status": 201,
+          "Label": "201 Created · JSON",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "delete-api-v1-orders-id",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "DELETE",
+      "Path": "/api/v1/orders/:id",
+      "Handler": "CancelOrder",
+      "Func": "shop/internal/order/httpapi.CancelOrder",
+      "Registered": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 17
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()"
+      ],
+      "CRUD": "Delete",
+      "Resource": "orders",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 204,
+          "Label": "204 No Content · Status",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "put-api-v1-orders-id",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "PUT",
+      "Path": "/api/v1/orders/:id",
+      "Handler": "handlers[\"x\"]",
+      "Func": "",
+      "Registered": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 21
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()"
+      ],
+      "CRUD": "Update",
+      "Resource": "orders",
+      "Touches": null,
+      "Responses": null
+    },
+    {
+      "ID": "get-api-v1-orders-latest",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "GET",
+      "Path": "/api/v1/orders/latest",
+      "Handler": "(func(c *gin.Context) literal)",
+      "Func": "shop/internal/order/httpapi.Register$1",
+      "Registered": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 16
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()"
+      ],
+      "CRUD": "Read",
+      "Resource": "orders",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 204,
+          "Label": "204 No Content · Status",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "post-api-v1-users",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "POST",
+      "Path": "/api/v1/users",
+      "Handler": "h.Create",
+      "Func": "shop/internal/user/httpapi.(*Handler).Create",
+      "Registered": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 21
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()",
+        "Audit()"
+      ],
+      "CRUD": "Create",
+      "Resource": "users",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 201,
+          "Label": "201 Created · JSON",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-api-v1-users-id",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "GET",
+      "Path": "/api/v1/users/:id",
+      "Handler": "h.Get",
+      "Func": "shop/internal/user/httpapi.(*Handler).Get",
+      "Registered": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 19
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()"
+      ],
+      "CRUD": "Read",
+      "Resource": "users",
+      "Touches": [
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Get"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "GetUser (SELECT users)"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 404,
+          "Label": "404",
+          "IsErr": true
+        },
+        {
+          "Status": 200,
+          "Label": "200 OK · JSON",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "put-api-v1-users-id",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "PUT",
+      "Path": "/api/v1/users/:id",
+      "Handler": "h.Update",
+      "Func": "shop/internal/user/httpapi.(*Handler).Update",
+      "Registered": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 20
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()"
+      ],
+      "CRUD": "Update",
+      "Resource": "users",
+      "Touches": [
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "BeginTx"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "UpdateUser (UPDATE users)"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "Rollback"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "Commit"
+        },
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Del"
+        },
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "Publish"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 404,
+          "Label": "404",
+          "IsErr": true
+        },
+        {
+          "Status": 409,
+          "Label": "409",
+          "IsErr": true
+        },
+        {
+          "Status": 422,
+          "Label": "422",
+          "IsErr": true
+        },
+        {
+          "Status": 500,
+          "Label": "500",
+          "IsErr": true
+        },
+        {
+          "Status": 200,
+          "Label": "200 OK · JSON",
+          "IsErr": false
+        }
+      ],
+      "Publishes": [
+        "user.updated"
+      ]
+    },
+    {
+      "ID": "post-chi-admin-items",
+      "Kind": "http",
+      "Router": "chi",
+      "Method": "POST",
+      "Path": "/chi/admin/items",
+      "Handler": "createItem",
+      "Func": "shop/internal/routers/chi.createItem",
+      "Registered": {
+        "File": "internal/routers/chi/chi.go",
+        "Line": 25
+      },
+      "Middleware": [
+        "Logger",
+        "Admin",
+        "Audit"
+      ],
+      "CRUD": "Create",
+      "Resource": "chi",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 201,
+          "Label": "201 Created · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "delete-chi-items-id",
+      "Kind": "http",
+      "Router": "chi",
+      "Method": "DELETE",
+      "Path": "/chi/items/{id}",
+      "Handler": "http.HandlerFunc(deleteItem)",
+      "Func": "shop/internal/routers/chi.deleteItem",
+      "Registered": {
+        "File": "internal/routers/chi/chi.go",
+        "Line": 29
+      },
+      "Middleware": [
+        "Logger",
+        "Auth"
+      ],
+      "CRUD": "Delete",
+      "Resource": "chi",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 204,
+          "Label": "204 No Content · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-chi-items-id",
+      "Kind": "http",
+      "Router": "chi",
+      "Method": "GET",
+      "Path": "/chi/items/{id}",
+      "Handler": "getItem",
+      "Func": "shop/internal/routers/chi.getItem",
+      "Registered": {
+        "File": "internal/routers/chi/chi.go",
+        "Line": 22
+      },
+      "Middleware": [
+        "Logger"
+      ],
+      "CRUD": "Read",
+      "Resource": "chi",
+      "Touches": null,
+      "Responses": null
+    },
+    {
+      "ID": "any-chi-sub-ping",
+      "Kind": "http",
+      "Router": "chi",
+      "Method": "ANY",
+      "Path": "/chi/sub/ping",
+      "Handler": "ping",
+      "Func": "shop/internal/routers/chi.ping",
+      "Registered": {
+        "File": "internal/routers/chi/chi.go",
+        "Line": 32
+      },
+      "Middleware": [
+        "Logger"
+      ],
+      "CRUD": "",
+      "Resource": "chi",
+      "Touches": null,
+      "Responses": null
+    },
+    {
+      "ID": "post-echo-admin-items",
+      "Kind": "http",
+      "Router": "echo",
+      "Method": "POST",
+      "Path": "/echo/admin/items",
+      "Handler": "createItem",
+      "Func": "shop/internal/routers/echo.createItem",
+      "Registered": {
+        "File": "internal/routers/echo/echo.go",
+        "Line": 22
+      },
+      "Middleware": [
+        "Logger",
+        "Admin",
+        "Audit"
+      ],
+      "CRUD": "Create",
+      "Resource": "echo",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 201,
+          "Label": "201 Created · JSON",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "delete-echo-items-id",
+      "Kind": "http",
+      "Router": "echo",
+      "Method": "DELETE",
+      "Path": "/echo/items/:id",
+      "Handler": "deleteItem",
+      "Func": "shop/internal/routers/echo.deleteItem",
+      "Registered": {
+        "File": "internal/routers/echo/echo.go",
+        "Line": 23
+      },
+      "Middleware": [
+        "Logger"
+      ],
+      "CRUD": "Delete",
+      "Resource": "echo",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 204,
+          "Label": "204 No Content · NoContent",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-echo-items-id",
+      "Kind": "http",
+      "Router": "echo",
+      "Method": "GET",
+      "Path": "/echo/items/:id",
+      "Handler": "getItem",
+      "Func": "shop/internal/routers/echo.getItem",
+      "Registered": {
+        "File": "internal/routers/echo/echo.go",
+        "Line": 20
+      },
+      "Middleware": [
+        "Logger"
+      ],
+      "CRUD": "Read",
+      "Resource": "echo",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 200,
+          "Label": "200 OK · JSON",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "post-fiber-admin-items",
+      "Kind": "http",
+      "Router": "fiber",
+      "Method": "POST",
+      "Path": "/fiber/admin/items",
+      "Handler": "createItem",
+      "Func": "shop/internal/routers/fiber.createItem",
+      "Registered": {
+        "File": "internal/routers/fiber/fiber.go",
+        "Line": 18
+      },
+      "Middleware": [
+        "Logger",
+        "Admin",
+        "Audit"
+      ],
+      "CRUD": "Create",
+      "Resource": "fiber",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 201,
+          "Label": "201 Created · Status",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-fiber-items-id",
+      "Kind": "http",
+      "Router": "fiber",
+      "Method": "GET",
+      "Path": "/fiber/items/:id",
+      "Handler": "getItem",
+      "Func": "shop/internal/routers/fiber.getItem",
+      "Registered": {
+        "File": "internal/routers/fiber/fiber.go",
+        "Line": 16
+      },
+      "Middleware": [
+        "Logger"
+      ],
+      "CRUD": "Read",
+      "Resource": "fiber",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 404,
+          "Label": "404",
+          "IsErr": true
+        }
+      ]
+    },
+    {
+      "ID": "any-fiber-ping",
+      "Kind": "http",
+      "Router": "fiber",
+      "Method": "ANY",
+      "Path": "/fiber/ping",
+      "Handler": "ping",
+      "Func": "shop/internal/routers/fiber.ping",
+      "Registered": {
+        "File": "internal/routers/fiber/fiber.go",
+        "Line": 19
+      },
+      "Middleware": [
+        "Logger"
+      ],
+      "CRUD": "",
+      "Resource": "fiber",
+      "Touches": null,
+      "Responses": null
+    },
+    {
+      "ID": "post-gorilla-admin-items",
+      "Kind": "http",
+      "Router": "gorilla",
+      "Method": "POST",
+      "Path": "/gorilla/admin/items",
+      "Handler": "saveItem",
+      "Func": "shop/internal/routers/gorilla.saveItem",
+      "Registered": {
+        "File": "internal/routers/gorilla/gorilla.go",
+        "Line": 23
+      },
+      "Middleware": [
+        "Logger",
+        "Admin"
+      ],
+      "CRUD": "Create",
+      "Resource": "gorilla",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 201,
+          "Label": "201 Created · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "put-gorilla-admin-items",
+      "Kind": "http",
+      "Router": "gorilla",
+      "Method": "PUT",
+      "Path": "/gorilla/admin/items",
+      "Handler": "saveItem",
+      "Func": "shop/internal/routers/gorilla.saveItem",
+      "Registered": {
+        "File": "internal/routers/gorilla/gorilla.go",
+        "Line": 23
+      },
+      "Middleware": [
+        "Logger",
+        "Admin"
+      ],
+      "CRUD": "Update",
+      "Resource": "gorilla",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 400,
+          "Label": "400",
+          "IsErr": true
+        },
+        {
+          "Status": 201,
+          "Label": "201 Created · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-gorilla-items-id",
+      "Kind": "http",
+      "Router": "gorilla",
+      "Method": "GET",
+      "Path": "/gorilla/items/{id}",
+      "Handler": "getItem",
+      "Func": "shop/internal/routers/gorilla.getItem",
+      "Registered": {
+        "File": "internal/routers/gorilla/gorilla.go",
+        "Line": 20
+      },
+      "Middleware": [
+        "Logger"
+      ],
+      "CRUD": "Read",
+      "Resource": "gorilla",
+      "Touches": null,
+      "Responses": null
+    },
+    {
+      "ID": "any-gorilla-ping",
+      "Kind": "http",
+      "Router": "gorilla",
+      "Method": "ANY",
+      "Path": "/gorilla/ping",
+      "Handler": "http.HandlerFunc(ping)",
+      "Func": "shop/internal/routers/gorilla.ping",
+      "Registered": {
+        "File": "internal/routers/gorilla/gorilla.go",
+        "Line": 24
+      },
+      "Middleware": [
+        "Logger"
+      ],
+      "CRUD": "",
+      "Resource": "gorilla",
+      "Touches": null,
+      "Responses": null
+    },
+    {
+      "ID": "get-healthz",
+      "Kind": "http",
+      "Router": "nethttp",
+      "Method": "GET",
+      "Path": "/healthz",
+      "Handler": "healthz",
+      "Func": "shop/internal/health.healthz",
+      "Registered": {
+        "File": "internal/health/health.go",
+        "Line": 12
+      },
+      "Middleware": [],
+      "CRUD": "Read",
+      "Resource": "healthz",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 200,
+          "Label": "200 OK · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "post-hooks-deposit",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "POST",
+      "Path": "/hooks/deposit",
+      "Handler": "Deposit",
+      "Func": "shop/cmd/api.Deposit",
+      "Registered": {
+        "File": "cmd/api/main.go",
+        "Line": 38
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()"
+      ],
+      "CRUD": "Create",
+      "Resource": "hooks",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 204,
+          "Label": "204 No Content · Status",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "post-hooks-withdrawal",
+      "Kind": "http",
+      "Router": "gin",
+      "Method": "POST",
+      "Path": "/hooks/withdrawal",
+      "Handler": "Withdrawal",
+      "Func": "shop/cmd/api.Withdrawal",
+      "Registered": {
+        "File": "cmd/api/main.go",
+        "Line": 38
+      },
+      "Middleware": [
+        "RequestID()",
+        "Auth()"
+      ],
+      "CRUD": "Create",
+      "Resource": "hooks",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 204,
+          "Label": "204 No Content · Status",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "any-metrics",
+      "Kind": "http",
+      "Router": "nethttp",
+      "Method": "ANY",
+      "Path": "/metrics",
+      "Handler": "Metrics{}",
+      "Func": "shop/internal/health.Metrics.ServeHTTP",
+      "Registered": {
+        "File": "internal/health/health.go",
+        "Line": 14
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "metrics",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 200,
+          "Label": "200 OK · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-orders-export",
+      "Kind": "http",
+      "Router": "nethttp",
+      "Method": "GET",
+      "Path": "/orders/export",
+      "Handler": "http.HandlerFunc(export)",
+      "Func": "shop/internal/order/httpapi.export",
+      "Registered": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 18
+      },
+      "Middleware": [],
+      "CRUD": "Read",
+      "Resource": "orders",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 201,
+          "Label": "201 Created · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-orders-traced",
+      "Kind": "http",
+      "Router": "nethttp",
+      "Method": "GET",
+      "Path": "/orders/traced",
+      "Handler": "otelhttp.NewHandler(http.HandlerFunc(export), \"export\")",
+      "Func": "shop/internal/order/httpapi.export",
+      "Registered": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 19
+      },
+      "Middleware": [],
+      "CRUD": "Read",
+      "Resource": "orders",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 201,
+          "Label": "201 Created · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "rpc-shop-user-v1-userservice-createuser",
+      "Kind": "grpc",
+      "Router": "grpc",
+      "Method": "RPC",
+      "Path": "/shop.user.v1.UserService/CreateUser",
+      "Handler": "grpcapi.New(user.NewService(nil, nil, nil)).CreateUser",
+      "Func": "shop/internal/user/grpcapi.(*Server).CreateUser",
+      "Registered": {
+        "File": "cmd/api/main.go",
+        "Line": 48
+      },
+      "Middleware": [],
+      "CRUD": "Create",
+      "Resource": "user",
+      "Touches": [
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "BeginTx"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "UpdateUser (UPDATE users)"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "Rollback"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "Commit"
+        },
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Del"
+        },
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "Publish"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 0,
+          "Label": "InvalidArgument",
+          "IsErr": true
+        },
+        {
+          "Status": 0,
+          "Label": "Internal",
+          "IsErr": true
+        },
+        {
+          "Status": 0,
+          "Label": "OK",
+          "IsErr": false
+        }
+      ],
+      "Publishes": [
+        "user.updated"
+      ]
+    },
+    {
+      "ID": "rpc-shop-user-v1-userservice-createuser-2",
+      "Kind": "connect",
+      "Router": "connect",
+      "Method": "RPC",
+      "Path": "/shop.user.v1.UserService/CreateUser",
+      "Handler": "connectapi.New(user.NewService(nil, nil, nil)).CreateUser",
+      "Func": "shop/internal/user/connectapi.(*Handler).CreateUser",
+      "Registered": {
+        "File": "cmd/api/main.go",
+        "Line": 49
+      },
+      "Middleware": [],
+      "CRUD": "Create",
+      "Resource": "user",
+      "Touches": [
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "BeginTx"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "UpdateUser (UPDATE users)"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "Rollback"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "Commit"
+        },
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Del"
+        },
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "Publish"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 0,
+          "Label": "InvalidArgument",
+          "IsErr": true
+        },
+        {
+          "Status": 0,
+          "Label": "OK",
+          "IsErr": false
+        }
+      ],
+      "Publishes": [
+        "user.updated"
+      ]
+    },
+    {
+      "ID": "rpc-shop-user-v1-userservice-getuser",
+      "Kind": "grpc",
+      "Router": "grpc",
+      "Method": "RPC",
+      "Path": "/shop.user.v1.UserService/GetUser",
+      "Handler": "grpcapi.New(user.NewService(nil, nil, nil)).GetUser",
+      "Func": "shop/internal/user/grpcapi.(*Server).GetUser",
+      "Registered": {
+        "File": "cmd/api/main.go",
+        "Line": 48
+      },
+      "Middleware": [],
+      "CRUD": "Read",
+      "Resource": "user",
+      "Touches": [
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Get"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "GetUser (SELECT users)"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 0,
+          "Label": "NotFound",
+          "IsErr": true
+        },
+        {
+          "Status": 0,
+          "Label": "OK",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "rpc-shop-user-v1-userservice-getuser-2",
+      "Kind": "connect",
+      "Router": "connect",
+      "Method": "RPC",
+      "Path": "/shop.user.v1.UserService/GetUser",
+      "Handler": "connectapi.New(user.NewService(nil, nil, nil)).GetUser",
+      "Func": "shop/internal/user/connectapi.(*Handler).GetUser",
+      "Registered": {
+        "File": "cmd/api/main.go",
+        "Line": 49
+      },
+      "Middleware": [],
+      "CRUD": "Read",
+      "Resource": "user",
+      "Touches": [
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Get"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "GetUser (SELECT users)"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 0,
+          "Label": "NotFound",
+          "IsErr": true
+        },
+        {
+          "Status": 0,
+          "Label": "OK",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "any-status",
+      "Kind": "http",
+      "Router": "nethttp",
+      "Method": "ANY",
+      "Path": "/status",
+      "Handler": "healthz",
+      "Func": "shop/internal/health.healthz",
+      "Registered": {
+        "File": "internal/health/health.go",
+        "Line": 13
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "status",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 200,
+          "Label": "200 OK · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "get-v2-items-id",
+      "Kind": "http",
+      "Router": "nethttp",
+      "Method": "GET",
+      "Path": "/v2/items/{id}",
+      "Handler": "healthz",
+      "Func": "shop/internal/health.healthz",
+      "Registered": {
+        "File": "internal/health/health.go",
+        "Line": 17
+      },
+      "Middleware": [],
+      "CRUD": "Read",
+      "Resource": "items",
+      "Touches": null,
+      "Responses": [
+        {
+          "Status": 200,
+          "Label": "200 OK · WriteHeader",
+          "IsErr": false
+        }
+      ]
+    },
+    {
+      "ID": "sub-audit-events",
+      "Kind": "consumer",
+      "Router": "nats",
+      "Method": "SUB",
+      "Path": "audit.events",
+      "Handler": "notify.Listen$1",
+      "Func": "shop/internal/notify.Listen$1",
+      "Registered": {
+        "File": "internal/notify/notify.go",
+        "Line": 42
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "rpc",
+          "System": "Connect",
+          "Op": "/shop.user.v1.UserService/GetUser"
+        },
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Get"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "GetUser (SELECT users)"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "UPDATE pushes"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 0,
+          "Label": "Unimplemented",
+          "IsErr": true
+        },
+        {
+          "Status": 0,
+          "Label": "NotFound",
+          "IsErr": true
+        }
+      ],
+      "Topics": [
+        "audit.events"
+      ]
+    },
+    {
+      "ID": "job-events-schedule-1",
+      "Kind": "job",
+      "Router": "gocron",
+      "Method": "JOB",
+      "Path": "events.Schedule$1",
+      "Handler": "(func() literal)",
+      "Func": "shop/internal/events.Schedule$1",
+      "Registered": {
+        "File": "internal/events/events.go",
+        "Line": 107
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": null,
+      "Responses": null,
+      "Schedule": [
+        "every 1m0s"
+      ]
+    },
+    {
+      "ID": "job-events-cleanup",
+      "Kind": "job",
+      "Router": "gocron",
+      "Method": "JOB",
+      "Path": "events.cleanup",
+      "Handler": "t.Run",
+      "Func": "shop/internal/events.(*cleanup).Run",
+      "Registered": {
+        "File": "internal/events/events.go",
+        "Line": 103
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "mq",
+          "System": "Kafka",
+          "Op": "SendMessage"
+        }
+      ],
+      "Responses": null,
+      "Schedule": [
+        "cron */5 * * * *"
+      ],
+      "Publishes": [
+        "shop.order.created"
+      ]
+    },
+    {
+      "ID": "sub-ledger-entries",
+      "Kind": "consumer",
+      "Router": "kafka",
+      "Method": "SUB",
+      "Path": "ledger.entries",
+      "Handler": "\u0026ledgerHandler{…}",
+      "Func": "shop/internal/stream.(*ledgerHandler).ConsumeClaim",
+      "Registered": {
+        "File": "internal/stream/stream.go",
+        "Line": 44
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "INSERT ledger"
+        }
+      ],
+      "Responses": null,
+      "Topics": [
+        "ledger.entries"
+      ]
+    },
+    {
+      "ID": "sub-notify-auditor-loop",
+      "Kind": "consumer",
+      "Router": "nats",
+      "Method": "SUB",
+      "Path": "notify.Auditor.Loop",
+      "Handler": "notify.Auditor.Loop",
+      "Func": "shop/internal/notify.(*Auditor).Loop",
+      "Registered": {
+        "File": "internal/notify/notify.go",
+        "Line": 95
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "INSERT audit"
+        }
+      ],
+      "Responses": null
+    },
+    {
+      "ID": "sub-notify-drain",
+      "Kind": "consumer",
+      "Router": "nats",
+      "Method": "SUB",
+      "Path": "notify.Drain",
+      "Handler": "notify.Drain$1",
+      "Func": "shop/internal/notify.Drain$1",
+      "Registered": {
+        "File": "internal/notify/notify.go",
+        "Line": 47
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "Data"
+        },
+        {
+          "Kind": "rpc",
+          "System": "Connect",
+          "Op": "/shop.user.v1.UserService/GetUser"
+        },
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Get"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "GetUser (SELECT users)"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "UPDATE pushes"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 0,
+          "Label": "Unimplemented",
+          "IsErr": true
+        },
+        {
+          "Status": 0,
+          "Label": "NotFound",
+          "IsErr": true
+        }
+      ]
+    },
+    {
+      "ID": "sub-notify-sender-run",
+      "Kind": "consumer",
+      "Router": "nats",
+      "Method": "SUB",
+      "Path": "notify.Sender.Run",
+      "Handler": "notify.Sender.Run",
+      "Func": "shop/internal/notify.(*Sender).Run",
+      "Registered": {
+        "File": "internal/notify/notify.go",
+        "Line": 62
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "CreateOrUpdateConsumer"
+        },
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "Fetch"
+        },
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "Messages"
+        },
+        {
+          "Kind": "mq",
+          "System": "NATS",
+          "Op": "Data"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "INSERT sends"
+        }
+      ],
+      "Responses": null
+    },
+    {
+      "ID": "sub-pushers",
+      "Kind": "consumer",
+      "Router": "nats",
+      "Method": "SUB",
+      "Path": "pushers",
+      "Handler": "p.dispatch",
+      "Func": "shop/internal/notify.(*Pusher).dispatch",
+      "Registered": {
+        "File": "internal/notify/notify.go",
+        "Line": 33
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "rpc",
+          "System": "Connect",
+          "Op": "/shop.user.v1.UserService/GetUser"
+        },
+        {
+          "Kind": "cache",
+          "System": "Redis",
+          "Op": "Get"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "GetUser (SELECT users)"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "UPDATE pushes"
+        }
+      ],
+      "Responses": [
+        {
+          "Status": 0,
+          "Label": "Unimplemented",
+          "IsErr": true
+        },
+        {
+          "Status": 0,
+          "Label": "NotFound",
+          "IsErr": true
+        }
+      ],
+      "Topics": [
+        "push.sent"
+      ],
+      "Group": "pushers"
+    },
+    {
+      "ID": "sub-shop-order-created-shop-order-paid",
+      "Kind": "consumer",
+      "Router": "kafka",
+      "Method": "SUB",
+      "Path": "shop.order.created,shop.order.paid",
+      "Handler": "h",
+      "Func": "shop/internal/events.(*mailer).ConsumeClaim",
+      "Registered": {
+        "File": "internal/events/events.go",
+        "Line": 75
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "rpc",
+          "System": "gRPC",
+          "Op": "/shop.user.v1.UserService/GetUser"
+        },
+        {
+          "Kind": "mq",
+          "System": "Kafka",
+          "Op": "SendMessage"
+        }
+      ],
+      "Responses": null,
+      "Topics": [
+        "shop.order.created",
+        "shop.order.paid"
+      ],
+      "Publishes": [
+        "shop.order.paid"
+      ]
+    },
+    {
+      "ID": "sub-stream-tailaudit",
+      "Kind": "consumer",
+      "Router": "kafka",
+      "Method": "SUB",
+      "Path": "stream.TailAudit",
+      "Handler": "stream.TailAudit",
+      "Func": "shop/internal/stream.TailAudit",
+      "Registered": {
+        "File": "internal/stream/stream.go",
+        "Line": 50
+      },
+      "Middleware": [],
+      "CRUD": "",
+      "Resource": "",
+      "Touches": [
+        {
+          "Kind": "mq",
+          "System": "Kafka",
+          "Op": "ReadMessage"
+        },
+        {
+          "Kind": "db",
+          "System": "SQL DB",
+          "Op": "INSERT audit"
+        }
+      ],
+      "Responses": null
+    }
+  ],
+  "Topics": [
+    {
+      "Name": "audit.events",
+      "Publishers": [],
+      "Consumers": [
+        "sub-audit-events"
+      ]
+    },
+    {
+      "Name": "ledger.entries",
+      "Publishers": [],
+      "Consumers": [
+        "sub-ledger-entries"
+      ]
+    },
+    {
+      "Name": "push.sent",
+      "Publishers": [],
+      "Consumers": [
+        "sub-pushers"
+      ]
+    },
+    {
+      "Name": "shop.order.created",
+      "Publishers": [
+        "job-events-cleanup"
+      ],
+      "Consumers": [
+        "sub-shop-order-created-shop-order-paid"
+      ]
+    },
+    {
+      "Name": "shop.order.paid",
+      "Publishers": [
+        "sub-shop-order-created-shop-order-paid"
+      ],
+      "Consumers": [
+        "sub-shop-order-created-shop-order-paid"
+      ]
+    },
+    {
+      "Name": "user.updated",
+      "Publishers": [
+        "put-admin-users-id",
+        "put-api-v1-users-id",
+        "rpc-shop-user-v1-userservice-createuser",
+        "rpc-shop-user-v1-userservice-createuser-2"
+      ],
+      "Consumers": []
+    }
+  ],
+  "Funcs": {
+    "shop/cmd/api.Deposit": {
+      "ID": "shop/cmd/api.Deposit",
+      "Name": "Deposit",
+      "Pkg": "shop/cmd/api",
+      "Recv": "",
+      "Pos": {
+        "File": "cmd/api/main.go",
+        "Line": 26
+      },
+      "EndLine": 26,
+      "Layer": "handler",
+      "Component": "api",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gin-gonic/gin.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "cmd/api/main.go",
+            "Line": 26
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.Status(204)",
+            "Status": 204,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "204"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/cmd/api.Withdrawal": {
+      "ID": "shop/cmd/api.Withdrawal",
+      "Name": "Withdrawal",
+      "Pkg": "shop/cmd/api",
+      "Recv": "",
+      "Pos": {
+        "File": "cmd/api/main.go",
+        "Line": 27
+      },
+      "EndLine": 27,
+      "Layer": "handler",
+      "Component": "api",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gin-gonic/gin.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "cmd/api/main.go",
+            "Line": 27
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.Status(204)",
+            "Status": 204,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "204"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/gen/userv1.(*userServiceClient).GetUser": {
+      "ID": "shop/gen/userv1.(*userServiceClient).GetUser",
+      "Name": "(*userServiceClient).GetUser",
+      "Pkg": "shop/gen/userv1",
+      "Recv": "userServiceClient",
+      "Pos": {
+        "File": "gen/userv1/user_grpc.pb.go",
+        "Line": 61
+      },
+      "EndLine": 68,
+      "Layer": "adapter",
+      "Component": "userv1.userServiceClient",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "in",
+          "Type": "*GetUserRequest",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "opts",
+          "Type": "[]google.golang.org/grpc.CallOption",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*GetUserResponse",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "gen/userv1/user_grpc.pb.go",
+            "Line": 63
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "c.cc.Invoke(ctx, UserService_GetUser_FullMethodName, in, out, opts...)",
+            "Sink": {
+              "Kind": "rpc",
+              "System": "gRPC",
+              "Op": "/shop.user.v1.UserService/GetUser"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/gen/userv1.(*userServiceClient).GetUser",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Const": "/shop.user.v1.UserService/GetUser"
+              },
+              {
+                "Arg": 2,
+                "Param": {
+                  "Func": "shop/gen/userv1.(*userServiceClient).GetUser",
+                  "Index": 1
+                }
+              },
+              {
+                "Arg": 4,
+                "Param": {
+                  "Func": "shop/gen/userv1.(*userServiceClient).GetUser",
+                  "Index": 2
+                }
+              }
+            ]
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "gen/userv1/user_grpc.pb.go",
+            "Line": 64
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "gen/userv1/user_grpc.pb.go",
+                "Line": 65
+              },
+              "Values": "nil, err",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "gen/userv1/user_grpc.pb.go",
+            "Line": 67
+          },
+          "Values": "out, nil"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/gen/userv1/userv1connect.(*userServiceClient).GetUser": {
+      "ID": "shop/gen/userv1/userv1connect.(*userServiceClient).GetUser",
+      "Name": "(*userServiceClient).GetUser",
+      "Pkg": "shop/gen/userv1/userv1connect",
+      "Recv": "userServiceClient",
+      "Pos": {
+        "File": "gen/userv1/userv1connect/user.connect.go",
+        "Line": 85
+      },
+      "EndLine": 87,
+      "Layer": "adapter",
+      "Component": "userv1connect.userServiceClient",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "req",
+          "Type": "*connectrpc.com/connect.Request[shop/gen/userv1.GetUserRequest]",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*connectrpc.com/connect.Response[shop/gen/userv1.GetUserResponse]",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "gen/userv1/userv1connect/user.connect.go",
+            "Line": 86
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "c.getUser.CallUnary(ctx, req)",
+            "Sink": {
+              "Kind": "rpc",
+              "System": "Connect",
+              "Op": "/shop.user.v1.UserService/GetUser"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/gen/userv1/userv1connect.(*userServiceClient).GetUser",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Param": {
+                  "Func": "shop/gen/userv1/userv1connect.(*userServiceClient).GetUser",
+                  "Index": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "gen/userv1/userv1connect/user.connect.go",
+            "Line": 86
+          },
+          "Values": "c.getUser.CallUnary(ctx, req)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/gen/userv1/userv1connect.UnimplementedUserServiceHandler.GetUser": {
+      "ID": "shop/gen/userv1/userv1connect.UnimplementedUserServiceHandler.GetUser",
+      "Name": "UnimplementedUserServiceHandler.GetUser",
+      "Pkg": "shop/gen/userv1/userv1connect",
+      "Recv": "UnimplementedUserServiceHandler",
+      "Pos": {
+        "File": "gen/userv1/userv1connect/user.connect.go",
+        "Line": 52
+      },
+      "EndLine": 54,
+      "Layer": "handler",
+      "Component": "userv1connect.UnimplementedUserServiceHandler",
+      "Params": [
+        {
+          "Name": "",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "",
+          "Type": "*connectrpc.com/connect.Request[shop/gen/userv1.GetUserRequest]",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*connectrpc.com/connect.Response[shop/gen/userv1.GetUserResponse]",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "gen/userv1/userv1connect/user.connect.go",
+            "Line": 53
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "connect.NewError(connect.CodeUnimplemented, errors.New(\"shop.user.v1.UserServ…)",
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "12"
+              }
+            ],
+            "Code": "Unimplemented"
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "gen/userv1/userv1connect/user.connect.go",
+            "Line": 53
+          },
+          "Values": "nil, connect.NewError(connect.CodeUnimplemented, errors.New(\"shop.user.v1.UserService.GetUser is not implemented\"))",
+          "IsErr": true
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/bus.(*Conn).Pull": {
+      "ID": "shop/internal/bus.(*Conn).Pull",
+      "Name": "(*Conn).Pull",
+      "Pkg": "shop/internal/bus",
+      "Recv": "Conn",
+      "Pos": {
+        "File": "internal/bus/bus.go",
+        "Line": 23
+      },
+      "EndLine": 37,
+      "Layer": "domain",
+      "Component": "bus.Conn",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "stream",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "durable",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "[][]byte",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/bus/bus.go",
+            "Line": 24
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "c.js.CreateOrUpdateConsumer(ctx, stream, jetstream.ConsumerConfig{…})",
+            "Sink": {
+              "Kind": "mq",
+              "System": "NATS",
+              "Op": "CreateOrUpdateConsumer"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/bus.(*Conn).Pull",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Param": {
+                  "Func": "shop/internal/bus.(*Conn).Pull",
+                  "Index": 1
+                }
+              }
+            ]
+          },
+          "Assign": "cons, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/bus/bus.go",
+            "Line": 25
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/bus/bus.go",
+                "Line": 26
+              },
+              "Values": "nil, err",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/bus/bus.go",
+            "Line": 28
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "cons.Fetch(10)",
+            "Sink": {
+              "Kind": "mq",
+              "System": "NATS",
+              "Op": "Fetch"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "10"
+              }
+            ]
+          },
+          "Assign": "batch, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/bus/bus.go",
+            "Line": 29
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/bus/bus.go",
+                "Line": 30
+              },
+              "Values": "nil, err",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/bus/bus.go",
+            "Line": 33
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "batch.Messages()",
+            "Sink": {
+              "Kind": "mq",
+              "System": "NATS",
+              "Op": "Messages"
+            }
+          }
+        },
+        {
+          "Kind": "loop",
+          "Pos": {
+            "File": "internal/bus/bus.go",
+            "Line": 33
+          },
+          "Cond": "range batch.Messages()",
+          "Body": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/bus/bus.go",
+                "Line": 34
+              },
+              "Call": {
+                "Kind": "sink",
+                "Text": "m.Data()",
+                "Sink": {
+                  "Kind": "mq",
+                  "System": "NATS",
+                  "Op": "Data"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/bus/bus.go",
+            "Line": 36
+          },
+          "Values": "out, nil"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/events.(*Event).Trace": {
+      "ID": "shop/internal/events.(*Event).Trace",
+      "Name": "(*Event).Trace",
+      "Pkg": "shop/internal/events",
+      "Recv": "Event",
+      "Pos": {
+        "File": "internal/events/events.go",
+        "Line": 26
+      },
+      "EndLine": 26,
+      "Layer": "domain",
+      "Component": "events.Event",
+      "Params": [
+        {
+          "Name": "id",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*Event[T]"
+      ],
+      "Body": [
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 26
+          },
+          "Values": "e"
+        }
+      ],
+      "Leaf": true
+    },
+    "shop/internal/events.(*cleanup).Run": {
+      "ID": "shop/internal/events.(*cleanup).Run",
+      "Name": "(*cleanup).Run",
+      "Pkg": "shop/internal/events",
+      "Recv": "cleanup",
+      "Pos": {
+        "File": "internal/events/events.go",
+        "Line": 92
+      },
+      "EndLine": 92,
+      "Layer": "domain",
+      "Component": "events.cleanup",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 92
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "OrderCreated(ctx, nil, \u0026Order{})",
+            "Callee": "shop/internal/events.OrderCreated",
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/events.(*cleanup).Run",
+                  "Index": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 92
+          },
+          "Values": "OrderCreated(ctx, nil, \u0026Order{})"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/events.(*mailer).ConsumeClaim": {
+      "ID": "shop/internal/events.(*mailer).ConsumeClaim",
+      "Name": "(*mailer).ConsumeClaim",
+      "Pkg": "shop/internal/events",
+      "Recv": "mailer",
+      "Pos": {
+        "File": "internal/events/events.go",
+        "Line": 65
+      },
+      "EndLine": 70,
+      "Layer": "domain",
+      "Component": "events.mailer",
+      "Params": [
+        {
+          "Name": "s",
+          "Type": "github.com/IBM/sarama.ConsumerGroupSession",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "c",
+          "Type": "github.com/IBM/sarama.ConsumerGroupClaim",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 66
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "m.users.GetUser(context.Background(), \u0026userv1.GetUserRequest{})",
+            "Targets": [
+              {
+                "Func": "shop/gen/userv1.(*userServiceClient).GetUser"
+              }
+            ]
+          },
+          "Assign": "_, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 66
+          },
+          "Cond": "_, err := m.users.GetUser(context.Background(), \u0026userv1.GetUserRequest{}) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/events/events.go",
+                "Line": 67
+              },
+              "Values": "err",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 69
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "OrderPaid(m.p, \u0026Order{})",
+            "Callee": "shop/internal/events.OrderPaid"
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 69
+          },
+          "Values": "OrderPaid(m.p, \u0026Order{})"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/events.New": {
+      "ID": "shop/internal/events.New",
+      "Name": "New",
+      "Pkg": "shop/internal/events",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/events/events.go",
+        "Line": 24
+      },
+      "EndLine": 24,
+      "Layer": "domain",
+      "Component": "events",
+      "Params": [
+        {
+          "Name": "topic",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "payload",
+          "Type": "*T",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*Event[T]"
+      ],
+      "Body": [
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 24
+          },
+          "Values": "\u0026Event[T]{…}"
+        }
+      ],
+      "Leaf": true
+    },
+    "shop/internal/events.OrderCreated": {
+      "ID": "shop/internal/events.OrderCreated",
+      "Name": "OrderCreated",
+      "Pkg": "shop/internal/events",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/events/events.go",
+        "Line": 31
+      },
+      "EndLine": 35,
+      "Layer": "domain",
+      "Component": "events",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "p",
+          "Type": "github.com/IBM/sarama.SyncProducer",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "o",
+          "Type": "*Order",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 32
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "New(TopicOrderCreated, o)",
+            "Callee": "shop/internal/events.New",
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "shop.order.created"
+              },
+              {
+                "Arg": 1,
+                "Param": {
+                  "Func": "shop/internal/events.OrderCreated",
+                  "Index": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 32
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "New(TopicOrderCreated, o).Trace(\"t\")",
+            "Callee": "shop/internal/events.(*Event).Trace",
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "t"
+              }
+            ]
+          },
+          "Assign": "e"
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 33
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "p.SendMessage(\u0026sarama.ProducerMessage{…})",
+            "Sink": {
+              "Kind": "mq",
+              "System": "Kafka",
+              "Op": "SendMessage",
+              "Topic": "shop.order.created"
+            }
+          },
+          "Assign": "_, _, err"
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 34
+          },
+          "Values": "err",
+          "IsErr": true
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/events.OrderPaid": {
+      "ID": "shop/internal/events.OrderPaid",
+      "Name": "OrderPaid",
+      "Pkg": "shop/internal/events",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/events/events.go",
+        "Line": 38
+      },
+      "EndLine": 38,
+      "Layer": "domain",
+      "Component": "events",
+      "Params": [
+        {
+          "Name": "p",
+          "Type": "github.com/IBM/sarama.SyncProducer",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "o",
+          "Type": "*Order",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 38
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "send(p, TopicOrderPaid, o.ID)",
+            "Callee": "shop/internal/events.send",
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/events.OrderPaid",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Const": "shop.order.paid"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 38
+          },
+          "Values": "send(p, TopicOrderPaid, o.ID)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/events.Schedule$1": {
+      "ID": "shop/internal/events.Schedule$1",
+      "Name": "func literal",
+      "Pkg": "shop/internal/events",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/events/events.go",
+        "Line": 107
+      },
+      "EndLine": 107,
+      "Layer": "domain",
+      "Component": "events",
+      "Params": null,
+      "Results": null,
+      "Body": null,
+      "Leaf": true
+    },
+    "shop/internal/events.send": {
+      "ID": "shop/internal/events.send",
+      "Name": "send",
+      "Pkg": "shop/internal/events",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/events/events.go",
+        "Line": 40
+      },
+      "EndLine": 43,
+      "Layer": "domain",
+      "Component": "events",
+      "Params": [
+        {
+          "Name": "p",
+          "Type": "github.com/IBM/sarama.SyncProducer",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "topic",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "v",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 41
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "p.SendMessage(\u0026sarama.ProducerMessage{…})",
+            "Sink": {
+              "Kind": "mq",
+              "System": "Kafka",
+              "Op": "SendMessage"
+            },
+            "TopicParam": {
+              "Func": "shop/internal/events.send",
+              "Index": 1
+            }
+          },
+          "Assign": "_, _, err"
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/events/events.go",
+            "Line": 42
+          },
+          "Values": "err",
+          "IsErr": true
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/health.Metrics.ServeHTTP": {
+      "ID": "shop/internal/health.Metrics.ServeHTTP",
+      "Name": "Metrics.ServeHTTP",
+      "Pkg": "shop/internal/health",
+      "Recv": "Metrics",
+      "Pos": {
+        "File": "internal/health/health.go",
+        "Line": 9
+      },
+      "EndLine": 9,
+      "Layer": "domain",
+      "Component": "health.Metrics",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/health/health.go",
+            "Line": 9
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "w.WriteHeader(200)",
+            "Status": 200,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "200"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/health.healthz": {
+      "ID": "shop/internal/health.healthz",
+      "Name": "healthz",
+      "Pkg": "shop/internal/health",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/health/health.go",
+        "Line": 21
+      },
+      "EndLine": 23,
+      "Layer": "domain",
+      "Component": "health",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/health/health.go",
+            "Line": 22
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "w.WriteHeader(http.StatusOK)",
+            "Status": 200,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "200"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/notify.(*Auditor).Loop": {
+      "ID": "shop/internal/notify.(*Auditor).Loop",
+      "Name": "(*Auditor).Loop",
+      "Pkg": "shop/internal/notify",
+      "Recv": "Auditor",
+      "Pos": {
+        "File": "internal/notify/notify.go",
+        "Line": 93
+      },
+      "EndLine": 103,
+      "Layer": "domain",
+      "Component": "notify.Auditor",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "loop",
+          "Pos": {
+            "File": "internal/notify/notify.go",
+            "Line": 94
+          },
+          "Cond": "for",
+          "Body": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/notify/notify.go",
+                "Line": 95
+              },
+              "Call": {
+                "Kind": "interface",
+                "Text": "a.src.Next(ctx)",
+                "Targets": [
+                  {
+                    "Func": "shop/internal/notify.(*Feed).Next"
+                  }
+                ],
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Param": {
+                      "Func": "shop/internal/notify.(*Auditor).Loop",
+                      "Index": 0
+                    }
+                  }
+                ]
+              },
+              "Assign": "msgs, err"
+            },
+            {
+              "Kind": "if",
+              "Pos": {
+                "File": "internal/notify/notify.go",
+                "Line": 96
+              },
+              "Cond": "err != nil",
+              "Then": [
+                {
+                  "Kind": "return",
+                  "Pos": {
+                    "File": "internal/notify/notify.go",
+                    "Line": 97
+                  },
+                  "Values": "err",
+                  "IsErr": true
+                }
+              ]
+            },
+            {
+              "Kind": "loop",
+              "Pos": {
+                "File": "internal/notify/notify.go",
+                "Line": 99
+              },
+              "Cond": "range msgs",
+              "Body": [
+                {
+                  "Kind": "call",
+                  "Pos": {
+                    "File": "internal/notify/notify.go",
+                    "Line": 100
+                  },
+                  "Call": {
+                    "Kind": "sink",
+                    "Text": "a.db.Exec(\"INSERT INTO audit (body) VALUES ($1)\", m)",
+                    "Sink": {
+                      "Kind": "db",
+                      "System": "SQL DB",
+                      "Op": "INSERT audit",
+                      "Detail": "INSERT INTO audit (body) VALUES ($1)"
+                    },
+                    "Args": [
+                      {
+                        "Arg": 0,
+                        "Const": "INSERT INTO audit (body) VALUES ($1)"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/notify.(*Feed).Next": {
+      "ID": "shop/internal/notify.(*Feed).Next",
+      "Name": "(*Feed).Next",
+      "Pkg": "shop/internal/notify",
+      "Recv": "Feed",
+      "Pos": {
+        "File": "internal/notify/notify.go",
+        "Line": 79
+      },
+      "EndLine": 81,
+      "Layer": "domain",
+      "Component": "notify.Feed",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "[][]byte",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/notify/notify.go",
+            "Line": 80
+          },
+          "Values": "f.conn.Pull(ctx, \"AUDIT\", \"auditor\")"
+        }
+      ],
+      "Leaf": true
+    },
+    "shop/internal/notify.(*Pusher).dispatch": {
+      "ID": "shop/internal/notify.(*Pusher).dispatch",
+      "Name": "(*Pusher).dispatch",
+      "Pkg": "shop/internal/notify",
+      "Recv": "Pusher",
+      "Pos": {
+        "File": "internal/notify/notify.go",
+        "Line": 35
+      },
+      "EndLine": 38,
+      "Layer": "domain",
+      "Component": "notify.Pusher",
+      "Params": [
+        {
+          "Name": "data",
+          "Type": "[]byte",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/notify/notify.go",
+            "Line": 36
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "p.users.GetUser(context.Background(), connect.NewRequest(\u0026userv1.GetUserRequ…)",
+            "Targets": [
+              {
+                "Func": "shop/gen/userv1/userv1connect.UnimplementedUserServiceHandler.GetUser",
+                "Alt": true
+              },
+              {
+                "Func": "shop/gen/userv1/userv1connect.(*userServiceClient).GetUser",
+                "Alt": true
+              },
+              {
+                "Func": "shop/internal/user/connectapi.(*Handler).GetUser",
+                "Alt": true
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/notify/notify.go",
+            "Line": 37
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "p.db.Exec(\"UPDATE pushes SET sent = true WHERE id = $1\", data)",
+            "Sink": {
+              "Kind": "db",
+              "System": "SQL DB",
+              "Op": "UPDATE pushes",
+              "Detail": "UPDATE pushes SET sent = true WHERE id = $1"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "UPDATE pushes SET sent = true WHERE id = $1"
+              },
+              {
+                "Arg": 1,
+                "Param": {
+                  "Func": "shop/internal/notify.(*Pusher).dispatch",
+                  "Index": 0
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/notify.(*Sender).Run": {
+      "ID": "shop/internal/notify.(*Sender).Run",
+      "Name": "(*Sender).Run",
+      "Pkg": "shop/internal/notify",
+      "Recv": "Sender",
+      "Pos": {
+        "File": "internal/notify/notify.go",
+        "Line": 60
+      },
+      "EndLine": 70,
+      "Layer": "domain",
+      "Component": "notify.Sender",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "loop",
+          "Pos": {
+            "File": "internal/notify/notify.go",
+            "Line": 61
+          },
+          "Cond": "for",
+          "Body": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/notify/notify.go",
+                "Line": 62
+              },
+              "Call": {
+                "Kind": "interface",
+                "Text": "s.bus.Pull(ctx, \"SEND\", \"sender\")",
+                "Targets": [
+                  {
+                    "Func": "shop/internal/bus.(*Conn).Pull"
+                  }
+                ],
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Param": {
+                      "Func": "shop/internal/notify.(*Sender).Run",
+                      "Index": 0
+                    }
+                  },
+                  {
+                    "Arg": 1,
+                    "Const": "SEND"
+                  },
+                  {
+                    "Arg": 2,
+                    "Const": "sender"
+                  }
+                ]
+              },
+              "Assign": "msgs, err"
+            },
+            {
+              "Kind": "if",
+              "Pos": {
+                "File": "internal/notify/notify.go",
+                "Line": 63
+              },
+              "Cond": "err != nil",
+              "Then": [
+                {
+                  "Kind": "return",
+                  "Pos": {
+                    "File": "internal/notify/notify.go",
+                    "Line": 64
+                  },
+                  "Values": "err",
+                  "IsErr": true
+                }
+              ]
+            },
+            {
+              "Kind": "loop",
+              "Pos": {
+                "File": "internal/notify/notify.go",
+                "Line": 66
+              },
+              "Cond": "range msgs",
+              "Body": [
+                {
+                  "Kind": "call",
+                  "Pos": {
+                    "File": "internal/notify/notify.go",
+                    "Line": 67
+                  },
+                  "Call": {
+                    "Kind": "sink",
+                    "Text": "s.db.Exec(\"INSERT INTO sends (body) VALUES ($1)\", m)",
+                    "Sink": {
+                      "Kind": "db",
+                      "System": "SQL DB",
+                      "Op": "INSERT sends",
+                      "Detail": "INSERT INTO sends (body) VALUES ($1)"
+                    },
+                    "Args": [
+                      {
+                        "Arg": 0,
+                        "Const": "INSERT INTO sends (body) VALUES ($1)"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/notify.Drain$1": {
+      "ID": "shop/internal/notify.Drain$1",
+      "Name": "func literal",
+      "Pkg": "shop/internal/notify",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/notify/notify.go",
+        "Line": 47
+      },
+      "EndLine": 47,
+      "Layer": "domain",
+      "Component": "notify",
+      "Params": [
+        {
+          "Name": "m",
+          "Type": "github.com/nats-io/nats.go/jetstream.Msg",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/notify/notify.go",
+            "Line": 47
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "m.Data()",
+            "Sink": {
+              "Kind": "mq",
+              "System": "NATS",
+              "Op": "Data"
+            }
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/notify/notify.go",
+            "Line": 47
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "p.dispatch(m.Data())",
+            "Callee": "shop/internal/notify.(*Pusher).dispatch"
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/notify.Listen$1": {
+      "ID": "shop/internal/notify.Listen$1",
+      "Name": "func literal",
+      "Pkg": "shop/internal/notify",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/notify/notify.go",
+        "Line": 42
+      },
+      "EndLine": 42,
+      "Layer": "domain",
+      "Component": "notify",
+      "Params": [
+        {
+          "Name": "m",
+          "Type": "*github.com/nats-io/nats.go.Msg",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/notify/notify.go",
+            "Line": 42
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "p.dispatch(m.Data)",
+            "Callee": "shop/internal/notify.(*Pusher).dispatch"
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/order/httpapi.CancelOrder": {
+      "ID": "shop/internal/order/httpapi.CancelOrder",
+      "Name": "CancelOrder",
+      "Pkg": "shop/internal/order/httpapi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 40
+      },
+      "EndLine": 40,
+      "Layer": "handler",
+      "Component": "httpapi",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gin-gonic/gin.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 40
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.Status(204)",
+            "Status": 204,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "204"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/order/httpapi.Register$1": {
+      "ID": "shop/internal/order/httpapi.Register$1",
+      "Name": "func literal",
+      "Pkg": "shop/internal/order/httpapi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 16
+      },
+      "EndLine": 16,
+      "Layer": "handler",
+      "Component": "httpapi",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gin-gonic/gin.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 16
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.Status(204)",
+            "Status": 204,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "204"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/order/httpapi.export": {
+      "ID": "shop/internal/order/httpapi.export",
+      "Name": "export",
+      "Pkg": "shop/internal/order/httpapi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 42
+      },
+      "EndLine": 44,
+      "Layer": "handler",
+      "Component": "httpapi",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 43
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "platform.WriteJSON(w, http.StatusCreated, map[string]string{…})",
+            "Callee": "shop/internal/platform.WriteJSON",
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/order/httpapi.export",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Const": "201"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/order/httpapi.placeOrder": {
+      "ID": "shop/internal/order/httpapi.placeOrder",
+      "Name": "placeOrder",
+      "Pkg": "shop/internal/order/httpapi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 24
+      },
+      "EndLine": 38,
+      "Layer": "handler",
+      "Component": "httpapi",
+      "Params": [
+        {
+          "Name": "svc",
+          "Type": "shop/internal/order.Service",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "github.com/gin-gonic/gin.HandlerFunc"
+      ],
+      "Body": [
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 25
+          },
+          "Values": "(func(c *gin.Context) literal)"
+        }
+      ],
+      "Leaf": true
+    },
+    "shop/internal/order/httpapi.placeOrder$1": {
+      "ID": "shop/internal/order/httpapi.placeOrder$1",
+      "Name": "func literal",
+      "Pkg": "shop/internal/order/httpapi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/order/httpapi/order.go",
+        "Line": 25
+      },
+      "EndLine": 37,
+      "Layer": "handler",
+      "Component": "httpapi",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gin-gonic/gin.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 27
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.ShouldBindJSON(\u0026o)"
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 27
+          },
+          "Cond": "err := c.ShouldBindJSON(\u0026o) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/order/httpapi/order.go",
+                "Line": 28
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.JSON(400, gin.H{…})",
+                "Status": 400,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "400"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/order/httpapi/order.go",
+                "Line": 29
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 31
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "svc.Place(context.Background(), o)"
+          },
+          "Assign": "out, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 32
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/order/httpapi/order.go",
+                "Line": 33
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.JSON(500, gin.H{…})",
+                "Status": 500,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "500"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/order/httpapi/order.go",
+                "Line": 34
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/order/httpapi/order.go",
+            "Line": 36
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.JSON(201, out)",
+            "Status": 201,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "201"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/platform.WithTx": {
+      "ID": "shop/internal/platform.WithTx",
+      "Name": "WithTx",
+      "Pkg": "shop/internal/platform",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/platform/platform.go",
+        "Line": 11
+      },
+      "EndLine": 21,
+      "Layer": "domain",
+      "Component": "platform",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "db",
+          "Type": "*database/sql.DB",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "fn",
+          "Type": "func(*database/sql.Tx) error",
+          "IsFunc": true,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/platform/platform.go",
+            "Line": 12
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "db.BeginTx(ctx, nil)",
+            "Sink": {
+              "Kind": "db",
+              "System": "SQL DB",
+              "Op": "BeginTx"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/platform.WithTx",
+                  "Index": 0
+                }
+              }
+            ]
+          },
+          "Assign": "tx, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/platform/platform.go",
+            "Line": 13
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/platform/platform.go",
+                "Line": 14
+              },
+              "Values": "err",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/platform/platform.go",
+            "Line": 16
+          },
+          "Call": {
+            "Kind": "callback",
+            "Text": "fn(tx)",
+            "Param": {
+              "Func": "shop/internal/platform.WithTx",
+              "Index": 2
+            }
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/platform/platform.go",
+            "Line": 16
+          },
+          "Cond": "err := fn(tx) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/platform/platform.go",
+                "Line": 17
+              },
+              "Call": {
+                "Kind": "sink",
+                "Text": "tx.Rollback()",
+                "Sink": {
+                  "Kind": "db",
+                  "System": "SQL DB",
+                  "Op": "Rollback"
+                }
+              },
+              "Assign": "_"
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/platform/platform.go",
+                "Line": 18
+              },
+              "Values": "err",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/platform/platform.go",
+            "Line": 20
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "tx.Commit()",
+            "Sink": {
+              "Kind": "db",
+              "System": "SQL DB",
+              "Op": "Commit"
+            }
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/platform/platform.go",
+            "Line": 20
+          },
+          "Values": "tx.Commit()"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/platform.WriteJSON": {
+      "ID": "shop/internal/platform.WriteJSON",
+      "Name": "WriteJSON",
+      "Pkg": "shop/internal/platform",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/platform/platform.go",
+        "Line": 24
+      },
+      "EndLine": 28,
+      "Layer": "domain",
+      "Component": "platform",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "code",
+          "Type": "int",
+          "IsFunc": false,
+          "IsInt": true
+        },
+        {
+          "Name": "v",
+          "Type": "any",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/platform/platform.go",
+            "Line": 26
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "w.WriteHeader(code)",
+            "StatusParam": {
+              "Func": "shop/internal/platform.WriteJSON",
+              "Index": 1
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/platform.WriteJSON",
+                  "Index": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/platform/platform.go",
+            "Line": 27
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "json.NewEncoder(w).Encode(v)",
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/platform.WriteJSON",
+                  "Index": 2
+                }
+              }
+            ]
+          },
+          "Assign": "_"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/chi.createItem": {
+      "ID": "shop/internal/routers/chi.createItem",
+      "Name": "createItem",
+      "Pkg": "shop/internal/routers/chi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/chi/chi.go",
+        "Line": 41
+      },
+      "EndLine": 48,
+      "Layer": "domain",
+      "Component": "chi",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/chi/chi.go",
+            "Line": 43
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "json.NewDecoder(r.Body).Decode(\u0026in)"
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/routers/chi/chi.go",
+            "Line": 43
+          },
+          "Cond": "err := json.NewDecoder(r.Body).Decode(\u0026in) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/routers/chi/chi.go",
+                "Line": 44
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "http.Error(w, \"bad input\", http.StatusBadRequest)",
+                "Status": 400,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Param": {
+                      "Func": "shop/internal/routers/chi.createItem",
+                      "Index": 0
+                    }
+                  },
+                  {
+                    "Arg": 1,
+                    "Const": "bad input"
+                  },
+                  {
+                    "Arg": 2,
+                    "Const": "400"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/routers/chi/chi.go",
+                "Line": 45
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/chi/chi.go",
+            "Line": 47
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "w.WriteHeader(http.StatusCreated)",
+            "Status": 201,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "201"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/chi.deleteItem": {
+      "ID": "shop/internal/routers/chi.deleteItem",
+      "Name": "deleteItem",
+      "Pkg": "shop/internal/routers/chi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/chi/chi.go",
+        "Line": 50
+      },
+      "EndLine": 52,
+      "Layer": "domain",
+      "Component": "chi",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/chi/chi.go",
+            "Line": 51
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "w.WriteHeader(http.StatusNoContent)",
+            "Status": 204,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "204"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/chi.getItem": {
+      "ID": "shop/internal/routers/chi.getItem",
+      "Name": "getItem",
+      "Pkg": "shop/internal/routers/chi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/chi/chi.go",
+        "Line": 37
+      },
+      "EndLine": 39,
+      "Layer": "domain",
+      "Component": "chi",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/chi/chi.go",
+            "Line": 38
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "chi.URLParam(r, \"id\")",
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/routers/chi.getItem",
+                  "Index": 1
+                }
+              },
+              {
+                "Arg": 1,
+                "Const": "id"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/chi/chi.go",
+            "Line": 38
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "json.NewEncoder(w).Encode(item{…})"
+          },
+          "Assign": "_"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/chi.ping": {
+      "ID": "shop/internal/routers/chi.ping",
+      "Name": "ping",
+      "Pkg": "shop/internal/routers/chi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/chi/chi.go",
+        "Line": 54
+      },
+      "EndLine": 54,
+      "Layer": "domain",
+      "Component": "chi",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": null,
+      "Leaf": true
+    },
+    "shop/internal/routers/echo.createItem": {
+      "ID": "shop/internal/routers/echo.createItem",
+      "Name": "createItem",
+      "Pkg": "shop/internal/routers/echo",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/echo/echo.go",
+        "Line": 31
+      },
+      "EndLine": 37,
+      "Layer": "domain",
+      "Component": "echo",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "github.com/labstack/echo/v4.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 33
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.Bind(\u0026in)"
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 33
+          },
+          "Cond": "err := c.Bind(\u0026in) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/routers/echo/echo.go",
+                "Line": 34
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.String(http.StatusBadRequest, \"bad input\")",
+                "Status": 400,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "400"
+                  },
+                  {
+                    "Arg": 1,
+                    "Const": "bad input"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/routers/echo/echo.go",
+                "Line": 34
+              },
+              "Values": "c.String(http.StatusBadRequest, \"bad input\")"
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 36
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.JSON(http.StatusCreated, in)",
+            "Status": 201,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "201"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 36
+          },
+          "Values": "c.JSON(http.StatusCreated, in)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/echo.deleteItem": {
+      "ID": "shop/internal/routers/echo.deleteItem",
+      "Name": "deleteItem",
+      "Pkg": "shop/internal/routers/echo",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/echo/echo.go",
+        "Line": 39
+      },
+      "EndLine": 41,
+      "Layer": "domain",
+      "Component": "echo",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "github.com/labstack/echo/v4.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 40
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.NoContent(http.StatusNoContent)",
+            "Status": 204,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "204"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 40
+          },
+          "Values": "c.NoContent(http.StatusNoContent)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/echo.getItem": {
+      "ID": "shop/internal/routers/echo.getItem",
+      "Name": "getItem",
+      "Pkg": "shop/internal/routers/echo",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/echo/echo.go",
+        "Line": 27
+      },
+      "EndLine": 29,
+      "Layer": "domain",
+      "Component": "echo",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "github.com/labstack/echo/v4.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 28
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.Param(\"id\")",
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "id"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 28
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.JSON(http.StatusOK, item{…})",
+            "Status": 200,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "200"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/routers/echo/echo.go",
+            "Line": 28
+          },
+          "Values": "c.JSON(http.StatusOK, item{…})"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/fiber.createItem": {
+      "ID": "shop/internal/routers/fiber.createItem",
+      "Name": "createItem",
+      "Pkg": "shop/internal/routers/fiber",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/fiber/fiber.go",
+        "Line": 31
+      },
+      "EndLine": 37,
+      "Layer": "domain",
+      "Component": "fiber",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gofiber/fiber/v2.Ctx",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 33
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.BodyParser(\u0026in)"
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 33
+          },
+          "Cond": "err := c.BodyParser(\u0026in) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/routers/fiber/fiber.go",
+                "Line": 34
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.SendStatus(fiber.StatusBadRequest)",
+                "Status": 400,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "400"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/routers/fiber/fiber.go",
+                "Line": 34
+              },
+              "Values": "c.SendStatus(fiber.StatusBadRequest)"
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 36
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.Status(fiber.StatusCreated)",
+            "Status": 201,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "201"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 36
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.Status(fiber.StatusCreated).JSON(in)",
+            "Status": 201
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 36
+          },
+          "Values": "c.Status(fiber.StatusCreated).JSON(in)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/fiber.getItem": {
+      "ID": "shop/internal/routers/fiber.getItem",
+      "Name": "getItem",
+      "Pkg": "shop/internal/routers/fiber",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/fiber/fiber.go",
+        "Line": 23
+      },
+      "EndLine": 29,
+      "Layer": "domain",
+      "Component": "fiber",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gofiber/fiber/v2.Ctx",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 24
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.Params(\"id\")",
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "id"
+              }
+            ]
+          },
+          "Assign": "id"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 25
+          },
+          "Cond": "id == \"\"",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/routers/fiber/fiber.go",
+                "Line": 26
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.Status(fiber.StatusNotFound)",
+                "Status": 404,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "404"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/routers/fiber/fiber.go",
+                "Line": 26
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.Status(fiber.StatusNotFound).JSON(fiber.Map{…})",
+                "Status": 404
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/routers/fiber/fiber.go",
+                "Line": 26
+              },
+              "Values": "c.Status(fiber.StatusNotFound).JSON(fiber.Map{…})"
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 28
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.JSON(item{…})"
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 28
+          },
+          "Values": "c.JSON(item{…})"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/fiber.ping": {
+      "ID": "shop/internal/routers/fiber.ping",
+      "Name": "ping",
+      "Pkg": "shop/internal/routers/fiber",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/fiber/fiber.go",
+        "Line": 39
+      },
+      "EndLine": 39,
+      "Layer": "domain",
+      "Component": "fiber",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gofiber/fiber/v2.Ctx",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 39
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.SendString(\"pong\")",
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "pong"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/routers/fiber/fiber.go",
+            "Line": 39
+          },
+          "Values": "c.SendString(\"pong\")"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/gorilla.getItem": {
+      "ID": "shop/internal/routers/gorilla.getItem",
+      "Name": "getItem",
+      "Pkg": "shop/internal/routers/gorilla",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/gorilla/gorilla.go",
+        "Line": 28
+      },
+      "EndLine": 30,
+      "Layer": "domain",
+      "Component": "gorilla",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/gorilla/gorilla.go",
+            "Line": 29
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "mux.Vars(r)",
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/routers/gorilla.getItem",
+                  "Index": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/gorilla/gorilla.go",
+            "Line": 29
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "json.NewEncoder(w).Encode(item{…})"
+          },
+          "Assign": "_"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/routers/gorilla.ping": {
+      "ID": "shop/internal/routers/gorilla.ping",
+      "Name": "ping",
+      "Pkg": "shop/internal/routers/gorilla",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/gorilla/gorilla.go",
+        "Line": 41
+      },
+      "EndLine": 41,
+      "Layer": "domain",
+      "Component": "gorilla",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": null,
+      "Leaf": true
+    },
+    "shop/internal/routers/gorilla.saveItem": {
+      "ID": "shop/internal/routers/gorilla.saveItem",
+      "Name": "saveItem",
+      "Pkg": "shop/internal/routers/gorilla",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/routers/gorilla/gorilla.go",
+        "Line": 32
+      },
+      "EndLine": 39,
+      "Layer": "domain",
+      "Component": "gorilla",
+      "Params": [
+        {
+          "Name": "w",
+          "Type": "net/http.ResponseWriter",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*net/http.Request",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/gorilla/gorilla.go",
+            "Line": 34
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "json.NewDecoder(r.Body).Decode(\u0026in)"
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/routers/gorilla/gorilla.go",
+            "Line": 34
+          },
+          "Cond": "err := json.NewDecoder(r.Body).Decode(\u0026in) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/routers/gorilla/gorilla.go",
+                "Line": 35
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "http.Error(w, \"bad input\", http.StatusBadRequest)",
+                "Status": 400,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Param": {
+                      "Func": "shop/internal/routers/gorilla.saveItem",
+                      "Index": 0
+                    }
+                  },
+                  {
+                    "Arg": 1,
+                    "Const": "bad input"
+                  },
+                  {
+                    "Arg": 2,
+                    "Const": "400"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/routers/gorilla/gorilla.go",
+                "Line": 36
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/routers/gorilla/gorilla.go",
+            "Line": 38
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "w.WriteHeader(http.StatusCreated)",
+            "Status": 201,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "201"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/stream.(*ledgerHandler).ConsumeClaim": {
+      "ID": "shop/internal/stream.(*ledgerHandler).ConsumeClaim",
+      "Name": "(*ledgerHandler).ConsumeClaim",
+      "Pkg": "shop/internal/stream",
+      "Recv": "ledgerHandler",
+      "Pos": {
+        "File": "internal/stream/stream.go",
+        "Line": 35
+      },
+      "EndLine": 41,
+      "Layer": "handler",
+      "Component": "stream.ledgerHandler",
+      "Params": [
+        {
+          "Name": "s",
+          "Type": "github.com/IBM/sarama.ConsumerGroupSession",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "c",
+          "Type": "github.com/IBM/sarama.ConsumerGroupClaim",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "loop",
+          "Pos": {
+            "File": "internal/stream/stream.go",
+            "Line": 36
+          },
+          "Cond": "range c.Messages()",
+          "Body": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/stream/stream.go",
+                "Line": 37
+              },
+              "Call": {
+                "Kind": "sink",
+                "Text": "h.db.Exec(\"INSERT INTO ledger (body) VALUES ($1)\", m.Value)",
+                "Sink": {
+                  "Kind": "db",
+                  "System": "SQL DB",
+                  "Op": "INSERT ledger",
+                  "Detail": "INSERT INTO ledger (body) VALUES ($1)"
+                },
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "INSERT INTO ledger (body) VALUES ($1)"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/stream/stream.go",
+            "Line": 40
+          },
+          "Values": "nil"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/stream.TailAudit": {
+      "ID": "shop/internal/stream.TailAudit",
+      "Name": "TailAudit",
+      "Pkg": "shop/internal/stream",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/stream/stream.go",
+        "Line": 48
+      },
+      "EndLine": 56,
+      "Layer": "domain",
+      "Component": "stream",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "r",
+          "Type": "*github.com/segmentio/kafka-go.Reader",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "db",
+          "Type": "*database/sql.DB",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "loop",
+          "Pos": {
+            "File": "internal/stream/stream.go",
+            "Line": 49
+          },
+          "Cond": "for",
+          "Body": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/stream/stream.go",
+                "Line": 50
+              },
+              "Call": {
+                "Kind": "sink",
+                "Text": "r.ReadMessage(ctx)",
+                "Sink": {
+                  "Kind": "mq",
+                  "System": "Kafka",
+                  "Op": "ReadMessage"
+                },
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Param": {
+                      "Func": "shop/internal/stream.TailAudit",
+                      "Index": 0
+                    }
+                  }
+                ]
+              },
+              "Assign": "m, err"
+            },
+            {
+              "Kind": "if",
+              "Pos": {
+                "File": "internal/stream/stream.go",
+                "Line": 51
+              },
+              "Cond": "err != nil",
+              "Then": [
+                {
+                  "Kind": "return",
+                  "Pos": {
+                    "File": "internal/stream/stream.go",
+                    "Line": 52
+                  },
+                  "Values": "err",
+                  "IsErr": true
+                }
+              ]
+            },
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/stream/stream.go",
+                "Line": 54
+              },
+              "Call": {
+                "Kind": "sink",
+                "Text": "db.Exec(\"INSERT INTO audit (body) VALUES ($1)\", m.Value)",
+                "Sink": {
+                  "Kind": "db",
+                  "System": "SQL DB",
+                  "Op": "INSERT audit",
+                  "Detail": "INSERT INTO audit (body) VALUES ($1)"
+                },
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "INSERT INTO audit (body) VALUES ($1)"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*loggingRepo).Get": {
+      "ID": "shop/internal/user.(*loggingRepo).Get",
+      "Name": "(*loggingRepo).Get",
+      "Pkg": "shop/internal/user",
+      "Recv": "loggingRepo",
+      "Pos": {
+        "File": "internal/user/repo_logging.go",
+        "Line": 14
+      },
+      "EndLine": 17,
+      "Layer": "repository",
+      "Component": "user.loggingRepo",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "id",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "User",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/repo_logging.go",
+            "Line": 16
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "r.next.Get(ctx, id)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*pgRepo).Get",
+                "Decorators": [
+                  "shop/internal/user.(*loggingRepo).Get"
+                ]
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*loggingRepo).Get",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Param": {
+                  "Func": "shop/internal/user.(*loggingRepo).Get",
+                  "Index": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/repo_logging.go",
+            "Line": 16
+          },
+          "Values": "r.next.Get(ctx, id)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*loggingRepo).UpdateTx": {
+      "ID": "shop/internal/user.(*loggingRepo).UpdateTx",
+      "Name": "(*loggingRepo).UpdateTx",
+      "Pkg": "shop/internal/user",
+      "Recv": "loggingRepo",
+      "Pos": {
+        "File": "internal/user/repo_logging.go",
+        "Line": 19
+      },
+      "EndLine": 22,
+      "Layer": "repository",
+      "Component": "user.loggingRepo",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "tx",
+          "Type": "*database/sql.Tx",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "u",
+          "Type": "User",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/repo_logging.go",
+            "Line": 21
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "r.next.UpdateTx(ctx, tx, u)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*pgRepo).UpdateTx",
+                "Decorators": [
+                  "shop/internal/user.(*loggingRepo).UpdateTx"
+                ]
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*loggingRepo).UpdateTx",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Param": {
+                  "Func": "shop/internal/user.(*loggingRepo).UpdateTx",
+                  "Index": 1
+                }
+              },
+              {
+                "Arg": 2,
+                "Param": {
+                  "Func": "shop/internal/user.(*loggingRepo).UpdateTx",
+                  "Index": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/repo_logging.go",
+            "Line": 21
+          },
+          "Values": "r.next.UpdateTx(ctx, tx, u)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*pgRepo).Get": {
+      "ID": "shop/internal/user.(*pgRepo).Get",
+      "Name": "(*pgRepo).Get",
+      "Pkg": "shop/internal/user",
+      "Recv": "pgRepo",
+      "Pos": {
+        "File": "internal/user/repo.go",
+        "Line": 18
+      },
+      "EndLine": 25,
+      "Layer": "repository",
+      "Component": "user.pgRepo",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "id",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "User",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/repo.go",
+            "Line": 20
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "r.db.QueryRowContext(ctx, getUser, id)",
+            "Sink": {
+              "Kind": "db",
+              "System": "SQL DB",
+              "Op": "GetUser (SELECT users)",
+              "Detail": "-- name: GetUser :one\nSELECT id, name FROM users WHERE id = $1"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*pgRepo).Get",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Const": "-- name: GetUser :one\nSELECT id, name FROM users WHERE id = $1"
+              },
+              {
+                "Arg": 2,
+                "Param": {
+                  "Func": "shop/internal/user.(*pgRepo).Get",
+                  "Index": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/repo.go",
+            "Line": 21
+          },
+          "Cond": "errors.Is(err, sql.ErrNoRows)",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/repo.go",
+                "Line": 22
+              },
+              "Values": "User{}, ErrNotFound",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/repo.go",
+            "Line": 24
+          },
+          "Values": "u, err",
+          "IsErr": true
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*pgRepo).UpdateTx": {
+      "ID": "shop/internal/user.(*pgRepo).UpdateTx",
+      "Name": "(*pgRepo).UpdateTx",
+      "Pkg": "shop/internal/user",
+      "Recv": "pgRepo",
+      "Pos": {
+        "File": "internal/user/repo.go",
+        "Line": 27
+      },
+      "EndLine": 36,
+      "Layer": "repository",
+      "Component": "user.pgRepo",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "tx",
+          "Type": "*database/sql.Tx",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "u",
+          "Type": "User",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/repo.go",
+            "Line": 28
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "tx.ExecContext(ctx, updateUser, u.ID, u.Name)",
+            "Sink": {
+              "Kind": "db",
+              "System": "SQL DB",
+              "Op": "UpdateUser (UPDATE users)",
+              "Detail": "-- name: UpdateUser :exec\nUPDATE users SET name = $2 WHERE id = $1"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*pgRepo).UpdateTx",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Const": "-- name: UpdateUser :exec\nUPDATE users SET name = $2 WHERE id = $1"
+              }
+            ]
+          },
+          "Assign": "res, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/repo.go",
+            "Line": 29
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/repo.go",
+                "Line": 30
+              },
+              "Values": "err",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/repo.go",
+            "Line": 32
+          },
+          "Cond": "n, _ := res.RowsAffected() ⇒ n == 0",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/repo.go",
+                "Line": 33
+              },
+              "Values": "ErrNotFound",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/repo.go",
+            "Line": 35
+          },
+          "Values": "nil"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*service).Get": {
+      "ID": "shop/internal/user.(*service).Get",
+      "Name": "(*service).Get",
+      "Pkg": "shop/internal/user",
+      "Recv": "service",
+      "Pos": {
+        "File": "internal/user/service.go",
+        "Line": 31
+      },
+      "EndLine": 36,
+      "Layer": "service",
+      "Component": "user.service",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "id",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "User",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 32
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "s.cache.Get(ctx, \"user:\" + id)",
+            "Sink": {
+              "Kind": "cache",
+              "System": "Redis",
+              "Op": "Get"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Get",
+                  "Index": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 32
+          },
+          "Cond": "_, err := s.cache.Get(ctx, \"user:\" + id).Result() ⇒ err == nil",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/service.go",
+                "Line": 33
+              },
+              "Values": "User{…}, nil"
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 35
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "s.repo.Get(ctx, id)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*pgRepo).Get",
+                "Decorators": [
+                  "shop/internal/user.(*loggingRepo).Get"
+                ]
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Get",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Get",
+                  "Index": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 35
+          },
+          "Values": "s.repo.Get(ctx, id)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*service).Update": {
+      "ID": "shop/internal/user.(*service).Update",
+      "Name": "(*service).Update",
+      "Pkg": "shop/internal/user",
+      "Recv": "service",
+      "Pos": {
+        "File": "internal/user/service.go",
+        "Line": 38
+      },
+      "EndLine": 55,
+      "Layer": "service",
+      "Component": "user.service",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "u",
+          "Type": "User",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 39
+          },
+          "Cond": "u.Name == \"\"",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/service.go",
+                "Line": 40
+              },
+              "Values": "ErrInvalid",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 42
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "platform.WithTx(ctx, s.db, (func(tx *sql.Tx) error literal))",
+            "Callee": "shop/internal/platform.WithTx",
+            "Closures": [
+              {
+                "Arg": 2,
+                "Func": "shop/internal/user.(*service).Update$1"
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Update",
+                  "Index": 0
+                }
+              }
+            ]
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 45
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/service.go",
+                "Line": 46
+              },
+              "Values": "err",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 48
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "s.cache.Del(ctx, \"user:\" + u.ID)",
+            "Sink": {
+              "Kind": "cache",
+              "System": "Redis",
+              "Op": "Del"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Update",
+                  "Index": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 50
+          },
+          "Call": {
+            "Kind": "closure",
+            "Text": "g.Go((func() error literal))",
+            "Closures": [
+              {
+                "Arg": 0,
+                "Func": "shop/internal/user.(*service).Update$2"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 53
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "s.notify.Send(ctx, u.ID)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.emailNotifier.Send",
+                "Alt": true
+              },
+              {
+                "Func": "shop/internal/user.(*smsNotifier).Send",
+                "Alt": true
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Update",
+                  "Index": 0
+                }
+              }
+            ]
+          },
+          "Assign": "_"
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 54
+          },
+          "Values": "g.Wait()"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*service).Update$1": {
+      "ID": "shop/internal/user.(*service).Update$1",
+      "Name": "func literal",
+      "Pkg": "shop/internal/user",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/user/service.go",
+        "Line": 42
+      },
+      "EndLine": 44,
+      "Layer": "domain",
+      "Component": "user",
+      "Params": [
+        {
+          "Name": "tx",
+          "Type": "*database/sql.Tx",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 43
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "s.repo.UpdateTx(ctx, tx, u)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*pgRepo).UpdateTx",
+                "Decorators": [
+                  "shop/internal/user.(*loggingRepo).UpdateTx"
+                ]
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Update",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 1,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Update$1",
+                  "Index": 0
+                }
+              },
+              {
+                "Arg": 2,
+                "Param": {
+                  "Func": "shop/internal/user.(*service).Update",
+                  "Index": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 43
+          },
+          "Values": "s.repo.UpdateTx(ctx, tx, u)"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*service).Update$2": {
+      "ID": "shop/internal/user.(*service).Update$2",
+      "Name": "func literal",
+      "Pkg": "shop/internal/user",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/user/service.go",
+        "Line": 50
+      },
+      "EndLine": 52,
+      "Layer": "domain",
+      "Component": "user",
+      "Params": null,
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 51
+          },
+          "Call": {
+            "Kind": "sink",
+            "Text": "s.nc.Publish(\"user.updated\", []byte(u.ID))",
+            "Sink": {
+              "Kind": "mq",
+              "System": "NATS",
+              "Op": "Publish",
+              "Topic": "user.updated"
+            },
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "user.updated"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/service.go",
+            "Line": 51
+          },
+          "Values": "s.nc.Publish(\"user.updated\", []byte(u.ID))"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user.(*smsNotifier).Send": {
+      "ID": "shop/internal/user.(*smsNotifier).Send",
+      "Name": "(*smsNotifier).Send",
+      "Pkg": "shop/internal/user",
+      "Recv": "smsNotifier",
+      "Pos": {
+        "File": "internal/user/notify.go",
+        "Line": 15
+      },
+      "EndLine": 15,
+      "Layer": "domain",
+      "Component": "user.smsNotifier",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "userID",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/notify.go",
+            "Line": 15
+          },
+          "Values": "nil"
+        }
+      ],
+      "Leaf": true
+    },
+    "shop/internal/user.emailNotifier.Send": {
+      "ID": "shop/internal/user.emailNotifier.Send",
+      "Name": "emailNotifier.Send",
+      "Pkg": "shop/internal/user",
+      "Recv": "emailNotifier",
+      "Pos": {
+        "File": "internal/user/notify.go",
+        "Line": 11
+      },
+      "EndLine": 11,
+      "Layer": "domain",
+      "Component": "user.emailNotifier",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "userID",
+          "Type": "string",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/notify.go",
+            "Line": 11
+          },
+          "Values": "nil"
+        }
+      ],
+      "Leaf": true
+    },
+    "shop/internal/user/connectapi.(*Handler).CreateUser": {
+      "ID": "shop/internal/user/connectapi.(*Handler).CreateUser",
+      "Name": "(*Handler).CreateUser",
+      "Pkg": "shop/internal/user/connectapi",
+      "Recv": "Handler",
+      "Pos": {
+        "File": "internal/user/connectapi/handler.go",
+        "Line": 29
+      },
+      "EndLine": 35,
+      "Layer": "handler",
+      "Component": "connectapi.Handler",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "req",
+          "Type": "*connectrpc.com/connect.Request[shop/gen/userv1.CreateUserRequest]",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*connectrpc.com/connect.Response[shop/gen/userv1.CreateUserResponse]",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/connectapi/handler.go",
+            "Line": 31
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "h.svc.Update(ctx, u)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*service).Update"
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user/connectapi.(*Handler).CreateUser",
+                  "Index": 0
+                }
+              }
+            ]
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/connectapi/handler.go",
+            "Line": 31
+          },
+          "Cond": "err := h.svc.Update(ctx, u) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/user/connectapi/handler.go",
+                "Line": 32
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "connect.NewError(connect.CodeInvalidArgument, err)",
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "3"
+                  }
+                ],
+                "Code": "InvalidArgument"
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/connectapi/handler.go",
+                "Line": 32
+              },
+              "Values": "nil, connect.NewError(connect.CodeInvalidArgument, err)",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/connectapi/handler.go",
+            "Line": 34
+          },
+          "Values": "connect.NewResponse(\u0026userv1.CreateUserResponse{…}), nil"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user/connectapi.(*Handler).GetUser": {
+      "ID": "shop/internal/user/connectapi.(*Handler).GetUser",
+      "Name": "(*Handler).GetUser",
+      "Pkg": "shop/internal/user/connectapi",
+      "Recv": "Handler",
+      "Pos": {
+        "File": "internal/user/connectapi/handler.go",
+        "Line": 21
+      },
+      "EndLine": 27,
+      "Layer": "handler",
+      "Component": "connectapi.Handler",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "req",
+          "Type": "*connectrpc.com/connect.Request[shop/gen/userv1.GetUserRequest]",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*connectrpc.com/connect.Response[shop/gen/userv1.GetUserResponse]",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/connectapi/handler.go",
+            "Line": 22
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "h.svc.Get(ctx, req.Msg.Id)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*service).Get"
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user/connectapi.(*Handler).GetUser",
+                  "Index": 0
+                }
+              }
+            ]
+          },
+          "Assign": "u, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/connectapi/handler.go",
+            "Line": 23
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/user/connectapi/handler.go",
+                "Line": 24
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "connect.NewError(connect.CodeNotFound, err)",
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "5"
+                  }
+                ],
+                "Code": "NotFound"
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/connectapi/handler.go",
+                "Line": 24
+              },
+              "Values": "nil, connect.NewError(connect.CodeNotFound, err)",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/connectapi/handler.go",
+            "Line": 26
+          },
+          "Values": "connect.NewResponse(\u0026userv1.GetUserResponse{…}), nil"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user/grpcapi.(*Server).CreateUser": {
+      "ID": "shop/internal/user/grpcapi.(*Server).CreateUser",
+      "Name": "(*Server).CreateUser",
+      "Pkg": "shop/internal/user/grpcapi",
+      "Recv": "Server",
+      "Pos": {
+        "File": "internal/user/grpcapi/server.go",
+        "Line": 29
+      },
+      "EndLine": 38,
+      "Layer": "handler",
+      "Component": "grpcapi.Server",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "req",
+          "Type": "*shop/gen/userv1.CreateUserRequest",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*shop/gen/userv1.CreateUserResponse",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/grpcapi/server.go",
+            "Line": 30
+          },
+          "Cond": "req.Name == \"\"",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/user/grpcapi/server.go",
+                "Line": 31
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "status.Errorf(codes.InvalidArgument, \"name is required\")",
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "3"
+                  },
+                  {
+                    "Arg": 1,
+                    "Const": "name is required"
+                  }
+                ],
+                "Code": "InvalidArgument"
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/grpcapi/server.go",
+                "Line": 31
+              },
+              "Values": "nil, status.Errorf(codes.InvalidArgument, \"name is required\")",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/grpcapi/server.go",
+            "Line": 34
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "s.svc.Update(ctx, u)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*service).Update"
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user/grpcapi.(*Server).CreateUser",
+                  "Index": 0
+                }
+              }
+            ]
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/grpcapi/server.go",
+            "Line": 34
+          },
+          "Cond": "err := s.svc.Update(ctx, u) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/user/grpcapi/server.go",
+                "Line": 35
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "status.Error(codes.Internal, err.Error())",
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "13"
+                  }
+                ],
+                "Code": "Internal"
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/grpcapi/server.go",
+                "Line": 35
+              },
+              "Values": "nil, status.Error(codes.Internal, err.Error())",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/grpcapi/server.go",
+            "Line": 37
+          },
+          "Values": "\u0026userv1.CreateUserResponse{…}, nil"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user/grpcapi.(*Server).GetUser": {
+      "ID": "shop/internal/user/grpcapi.(*Server).GetUser",
+      "Name": "(*Server).GetUser",
+      "Pkg": "shop/internal/user/grpcapi",
+      "Recv": "Server",
+      "Pos": {
+        "File": "internal/user/grpcapi/server.go",
+        "Line": 21
+      },
+      "EndLine": 27,
+      "Layer": "handler",
+      "Component": "grpcapi.Server",
+      "Params": [
+        {
+          "Name": "ctx",
+          "Type": "context.Context",
+          "IsFunc": false,
+          "IsInt": false
+        },
+        {
+          "Name": "req",
+          "Type": "*shop/gen/userv1.GetUserRequest",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "*shop/gen/userv1.GetUserResponse",
+        "error"
+      ],
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/grpcapi/server.go",
+            "Line": 22
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "s.svc.Get(ctx, req.Id)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*service).Get"
+              }
+            ],
+            "Args": [
+              {
+                "Arg": 0,
+                "Param": {
+                  "Func": "shop/internal/user/grpcapi.(*Server).GetUser",
+                  "Index": 0
+                }
+              }
+            ]
+          },
+          "Assign": "u, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/grpcapi/server.go",
+            "Line": 23
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/user/grpcapi/server.go",
+                "Line": 24
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "status.Error(codes.NotFound, \"user not found\")",
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "5"
+                  },
+                  {
+                    "Arg": 1,
+                    "Const": "user not found"
+                  }
+                ],
+                "Code": "NotFound"
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/grpcapi/server.go",
+                "Line": 24
+              },
+              "Values": "nil, status.Error(codes.NotFound, \"user not found\")",
+              "IsErr": true
+            }
+          ]
+        },
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/grpcapi/server.go",
+            "Line": 26
+          },
+          "Values": "\u0026userv1.GetUserResponse{…}, nil"
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user/httpapi.(*Handler).Create": {
+      "ID": "shop/internal/user/httpapi.(*Handler).Create",
+      "Name": "(*Handler).Create",
+      "Pkg": "shop/internal/user/httpapi",
+      "Recv": "Handler",
+      "Pos": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 61
+      },
+      "EndLine": 68,
+      "Layer": "handler",
+      "Component": "httpapi.Handler",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gin-gonic/gin.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 63
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.ShouldBindJSON(\u0026u)"
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 63
+          },
+          "Cond": "err := c.ShouldBindJSON(\u0026u) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/user/httpapi/handler.go",
+                "Line": 64
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.JSON(400, gin.H{…})",
+                "Status": 400,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "400"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/httpapi/handler.go",
+                "Line": 65
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 67
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.JSON(201, u)",
+            "Status": 201,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "201"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user/httpapi.(*Handler).Get": {
+      "ID": "shop/internal/user/httpapi.(*Handler).Get",
+      "Name": "(*Handler).Get",
+      "Pkg": "shop/internal/user/httpapi",
+      "Recv": "Handler",
+      "Pos": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 31
+      },
+      "EndLine": 38,
+      "Layer": "handler",
+      "Component": "httpapi.Handler",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gin-gonic/gin.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 32
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.Param(\"id\")",
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "id"
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 32
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "h.svc.Get(context.Background(), c.Param(\"id\"))",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*service).Get"
+              }
+            ]
+          },
+          "Assign": "u, err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 33
+          },
+          "Cond": "err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/user/httpapi/handler.go",
+                "Line": 34
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.JSON(404, gin.H{…})",
+                "Status": 404,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "404"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/httpapi/handler.go",
+                "Line": 35
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 37
+          },
+          "Call": {
+            "Kind": "module",
+            "Text": "toDTO(u)",
+            "Callee": "shop/internal/user/httpapi.toDTO"
+          }
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 37
+          },
+          "Call": {
+            "Kind": "response",
+            "Text": "c.JSON(200, toDTO(u))",
+            "Status": 200,
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "200"
+              }
+            ]
+          }
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user/httpapi.(*Handler).Update": {
+      "ID": "shop/internal/user/httpapi.(*Handler).Update",
+      "Name": "(*Handler).Update",
+      "Pkg": "shop/internal/user/httpapi",
+      "Recv": "Handler",
+      "Pos": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 40
+      },
+      "EndLine": 59,
+      "Layer": "handler",
+      "Component": "httpapi.Handler",
+      "Params": [
+        {
+          "Name": "c",
+          "Type": "*github.com/gin-gonic/gin.Context",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": null,
+      "Body": [
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 42
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.ShouldBindJSON(\u0026u)"
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "if",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 42
+          },
+          "Cond": "err := c.ShouldBindJSON(\u0026u) ⇒ err != nil",
+          "Then": [
+            {
+              "Kind": "call",
+              "Pos": {
+                "File": "internal/user/httpapi/handler.go",
+                "Line": 43
+              },
+              "Call": {
+                "Kind": "response",
+                "Text": "c.JSON(400, gin.H{…})",
+                "Status": 400,
+                "Args": [
+                  {
+                    "Arg": 0,
+                    "Const": "400"
+                  }
+                ]
+              }
+            },
+            {
+              "Kind": "return",
+              "Pos": {
+                "File": "internal/user/httpapi/handler.go",
+                "Line": 44
+              }
+            }
+          ]
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 46
+          },
+          "Call": {
+            "Kind": "input",
+            "Text": "c.Param(\"id\")",
+            "Args": [
+              {
+                "Arg": 0,
+                "Const": "id"
+              }
+            ]
+          },
+          "Assign": "u.ID"
+        },
+        {
+          "Kind": "call",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 47
+          },
+          "Call": {
+            "Kind": "interface",
+            "Text": "h.svc.Update(context.Background(), u)",
+            "Targets": [
+              {
+                "Func": "shop/internal/user.(*service).Update"
+              }
+            ]
+          },
+          "Assign": "err"
+        },
+        {
+          "Kind": "switch",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 47
+          },
+          "Cases": [
+            {
+              "Label": "errors.Is(err, user.ErrNotFound)",
+              "Body": [
+                {
+                  "Kind": "call",
+                  "Pos": {
+                    "File": "internal/user/httpapi/handler.go",
+                    "Line": 49
+                  },
+                  "Call": {
+                    "Kind": "response",
+                    "Text": "c.JSON(404, gin.H{…})",
+                    "Status": 404,
+                    "Args": [
+                      {
+                        "Arg": 0,
+                        "Const": "404"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "Label": "errors.Is(err, user.ErrConflict)",
+              "Body": [
+                {
+                  "Kind": "call",
+                  "Pos": {
+                    "File": "internal/user/httpapi/handler.go",
+                    "Line": 51
+                  },
+                  "Call": {
+                    "Kind": "response",
+                    "Text": "c.JSON(409, gin.H{…})",
+                    "Status": 409,
+                    "Args": [
+                      {
+                        "Arg": 0,
+                        "Const": "409"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "Label": "errors.Is(err, user.ErrInvalid)",
+              "Body": [
+                {
+                  "Kind": "call",
+                  "Pos": {
+                    "File": "internal/user/httpapi/handler.go",
+                    "Line": 53
+                  },
+                  "Call": {
+                    "Kind": "response",
+                    "Text": "c.JSON(422, gin.H{…})",
+                    "Status": 422,
+                    "Args": [
+                      {
+                        "Arg": 0,
+                        "Const": "422"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "Label": "err != nil",
+              "Body": [
+                {
+                  "Kind": "call",
+                  "Pos": {
+                    "File": "internal/user/httpapi/handler.go",
+                    "Line": 55
+                  },
+                  "Call": {
+                    "Kind": "response",
+                    "Text": "c.JSON(500, gin.H{…})",
+                    "Status": 500,
+                    "Args": [
+                      {
+                        "Arg": 0,
+                        "Const": "500"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "Label": "default",
+              "Body": [
+                {
+                  "Kind": "call",
+                  "Pos": {
+                    "File": "internal/user/httpapi/handler.go",
+                    "Line": 57
+                  },
+                  "Call": {
+                    "Kind": "module",
+                    "Text": "toDTO(u)",
+                    "Callee": "shop/internal/user/httpapi.toDTO"
+                  }
+                },
+                {
+                  "Kind": "call",
+                  "Pos": {
+                    "File": "internal/user/httpapi/handler.go",
+                    "Line": 57
+                  },
+                  "Call": {
+                    "Kind": "response",
+                    "Text": "c.JSON(200, toDTO(u))",
+                    "Status": 200,
+                    "Args": [
+                      {
+                        "Arg": 0,
+                        "Const": "200"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "Leaf": false
+    },
+    "shop/internal/user/httpapi.toDTO": {
+      "ID": "shop/internal/user/httpapi.toDTO",
+      "Name": "toDTO",
+      "Pkg": "shop/internal/user/httpapi",
+      "Recv": "",
+      "Pos": {
+        "File": "internal/user/httpapi/handler.go",
+        "Line": 29
+      },
+      "EndLine": 29,
+      "Layer": "handler",
+      "Component": "httpapi",
+      "Params": [
+        {
+          "Name": "u",
+          "Type": "shop/internal/user.User",
+          "IsFunc": false,
+          "IsInt": false
+        }
+      ],
+      "Results": [
+        "userDTO"
+      ],
+      "Body": [
+        {
+          "Kind": "return",
+          "Pos": {
+            "File": "internal/user/httpapi/handler.go",
+            "Line": 29
+          },
+          "Values": "userDTO{…}"
+        }
+      ],
+      "Leaf": true
+    }
+  },
+  "Warnings": [
+    "internal/order/httpapi/order.go:21: unresolved handler handlers[\"x\"]",
+    "internal/user/httpapi/handler.go:22: skip route: non-constant path dynPath"
+  ]
+}
